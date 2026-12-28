@@ -565,12 +565,12 @@ html.activeWheel #previewHelp,html:not(.activeWheel) #cover .inv>:not(#previewHe
 <p>И то и другое ценно.</p>
 <div class="signed"><div><div class="rule">С теплом,</div><em>Елена Сидоренко</em></div><button class="primary" data-begin>Начать практику</button></div></div></article></dialog>
 <style>
-#how #guideOpen{display:flex;align-items:center;text-align:left;width:100%;gap:16px;background:#efe5dc;color:#713d4a;border:0;border-radius:16px;padding:10px;margin:18px 0;font:600 16px/1.35 Manrope,Arial;cursor:pointer;white-space:normal}
-#guideOpen span:first-child{position:relative;width:34%;flex:none}
-#guideOpen img{width:100%;border-radius:10px;display:block}
-#guideOpen svg{position:absolute;inset:0;margin:auto;width:36px;height:36px}
-#guideOpen small{display:block;color:#705952;font-size:13px;margin-top:4px}
-#guideOpen:hover{outline:1px solid #9e626c}
+#how .guideOpen,#introSteps .guideOpen{display:flex;align-items:center;text-align:left;width:100%;gap:16px;background:#efe5dc;color:#713d4a;border:0;border-radius:16px;padding:10px;margin:18px 0;font:600 16px/1.35 Manrope,Arial;cursor:pointer;white-space:normal}
+.guideOpen span:first-child{position:relative;width:34%;max-width:210px;flex:none}
+.guideOpen img{width:100%;border-radius:10px;display:block}
+.guideOpen svg{position:absolute;inset:0;margin:auto;width:36px;height:36px}
+.guideOpen small{display:block;color:#705952;font-size:13px;margin-top:4px}
+.guideOpen:hover{outline:1px solid #9e626c}
 #guideDialog{width:min(96vw,1120px);max-width:96vw;max-height:96dvh;padding:clamp(10px,2vw,22px);border:0;border-radius:18px;background:#fffcf6}
 #guideDialog::backdrop{background:#281d20b0}
 #guideDialog video{display:block;width:100%;max-height:calc(96dvh - 106px);aspect-ratio:1148/720;background:black;border-radius:10px}
@@ -584,7 +584,7 @@ html.activeWheel #previewHelp,html:not(.activeWheel) #cover .inv>:not(#previewHe
 <ol><li><b>Выберите период и сферы</b>Оставьте важные для вас сферы или добавьте свои. Вспоминайте один и тот же период для всех оценок.</li>
 <li><b>Передвиньте жемчужину</b>Оцените, насколько вас устраивает каждая сфера. 1 — совсем не устраивает, 10 — полностью устраивает. Вопросы и сферы можно пропускать.</li>
 <li><b>Посмотрите на колесо</b>Пустые сектора остались без оценки. Колесо не обязано быть ровным. Можно скачать результат, записать наблюдения или наметить шаг.</li></ol>
-<button id="guideOpen" aria-haspopup="dialog" aria-controls="guideDialog"><span><img src="guide.jpg" alt=""><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#935862"/><path d="M14 10L26 18L14 26Z" fill="#fff"/></svg></span><span>Смотреть видеоинструкцию<small>Пошаговый разбор · 4:27</small></span></button>
+<button id="guideOpen" class="guideOpen" aria-haspopup="dialog" aria-controls="guideDialog"><span><img src="guide.jpg" alt=""><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#935862"/><path d="M14 10L26 18L14 26Z" fill="#fff"/></svg></span><span>Смотреть видеоинструкцию<small>Пошаговый разбор · 4:27</small></span></button>
 <button class="primary" data-begin>Начать практику</button></dialog>
 <dialog id="journal"><div class="line"><small id="stage"></small><button class="text" id="leave">Закрыть ×</button></div><div id="journalBody"></div><div id="route"></div></dialog><dialog id="final"><button class="text" id="backEval">К оценкам</button><div class="eyebrow" id="today"></div><h2>Моё <i>колесо</i></h2><div class="scene"><canvas id="summaryWheel" width="1440" height="1440"></canvas></div><button class="zoomOpen" aria-haspopup="dialog">Увеличить колесо</button><p id="resultNote"></p><button class="primary" id="reflect">Исследовать результат</button><div class="resultButtons"><button class="text" id="saveResult">Сохранить PNG</button><button class="text" id="saveStory">Сторис 9:16</button><button class="text" id="goPlan">К плану</button><button class="text" id="wrapUp">Завершить</button></div></dialog><div id="msg"  role="status"></div><dialog><form id="rename"><h2>Название сферы</h2><label for="title">Как назвать этот сектор?</label><input id="title" required maxlength="48"><div class="buttons"><button type="button" id="cancel">Отмена</button><button>Сохранить</button></div></form></dialog>
 <dialog id="picker"><section><div class="eyebrow">Мои сферы</div><h2 class="bigTitle">Что для вас<br><i>важно сейчас?</i></h2><style>
@@ -1100,13 +1100,17 @@ function beginIntro(){
 function finishIntro(){
  aboutDialog.close();openSetup()
 }
-steps.querySelector('button').onclick=finishIntro;
+const practiceButton=steps.querySelector('.primary');
+practiceButton.onclick=finishIntro;
+const introGuide=$('#guideOpen').cloneNode(true);
+introGuide.id='introGuide';
+practiceButton.before(introGuide);
 aboutDialog.addEventListener('close',()=>{steps.hidden=true;aboutDialog.classList.remove('intro');skipIntro.textContent='Закрыть ×'});
 $('#start').onclick=beginIntro;$('#about .letterSilk').src=silkImage.src;
 function showReading(id){let dlg=$(id);dlg.querySelector('[data-begin]').textContent=coverEl.hidden?'Вернуться к практике':'Начать практику';dlg.showModal();dlg.scrollTop=0}
 {
  const dlg=$('#guideDialog'),video=dlg.querySelector('video');
- $('#guideOpen').onclick=()=>{dlg.showModal();if(!video.hasAttribute('src'))video.src='guide.mp4';video.play().catch(()=>{})};
+ introGuide.onclick=$('#guideOpen').onclick=()=>{dlg.showModal();if(!video.hasAttribute('src'))video.src='guide.mp4';video.play().catch(()=>{})};
  $('#guideClose').onclick=()=>dlg.close();
  dlg.addEventListener('close',()=>video.pause());
 }
